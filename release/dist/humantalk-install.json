@@ -1,0 +1,33 @@
+{
+  "selected_checkpoint": 1704,
+  "status": "user_selected_source_pending",
+  "skill_file": "humantalk-install.md",
+  "package_sha256": "053d98f25fb59e3a5c149cac5b7fc4beec1d31780763392b81967530128e9e5d",
+  "skill_sha256": "c18179ff2c3dc6d19a412c085b575ad2c85b1adfd6a90b4e71969576033107ae",
+  "archive_file": "humantalk-install.zip",
+  "install_skill": "release/skills/humantalk-install/SKILL.md",
+  "sources": {
+    "base_model": "https://huggingface.co/google/gemma-4-12B-it/tree/43c9d014b231474fa7212dbb48a762566c2b255d",
+    "adapter": "公开下载地址待接入；已有 checkpoint-1704 本地权重可通过校验复用"
+  },
+  "contains_model_weights": false,
+  "files": [
+    "Install-Windows.cmd",
+    "Install-macOS.command",
+    "assets/chat_template.jinja",
+    "assets/model_manifest.json",
+    "assets/system.txt",
+    "bootstrap-windows.ps1",
+    "install.py",
+    "release_config.json",
+    "requirements.txt",
+    "runtime/humantalk_local.py",
+    "skills/humantalk/SKILL.md",
+    "skills/humantalk/agents/openai.yaml",
+    "skills/humantalk/scripts/polish.py",
+    "skills/humantalk-install/SKILL.md",
+    "skills/humantalk-install/agents/openai.yaml",
+    "skills/humantalk-install/scripts/install-from-github.ps1",
+    "skills/humantalk-install/scripts/install-from-github.sh"
+  ]
+}

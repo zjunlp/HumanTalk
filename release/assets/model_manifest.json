@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "model_version": "gemma-4-12b_lora_sft_v001",
+  "selected_checkpoint": 1704,
+  "checkpoint_epoch": 4,
+  "base_model": {
+    "repository": "google/gemma-4-12B-it",
+    "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+    "files": [
+      {"name": "model.safetensors", "bytes": 23919549408, "sha256": "5a84cb313260ac447237b890387116dfa8682e49a6b44bc585ae8353abbff18d"},
+      {"name": "tokenizer.json", "bytes": 32157161, "sha256": "9788bdb6a021b3170357cd3587b5d622b1177561ad3c5bf43d73728fd71aeacb"},
+      {"name": "tokenizer_config.json", "bytes": 3089, "sha256": "a62f4e85a47c0c136edaaa3a4f591fd6783717299a9def47e5ad03a49f6a5eb9"},
+      {"name": "config.json", "bytes": 4423, "sha256": "478c46e8d2c52d5c2d85bf67e3b3e8c90e7c9d91086cee27e3c267907e936bd9"},
+      {"name": "generation_config.json", "bytes": 260, "sha256": "a8349d9bd64cc5841297fcb5002f0fdc4749c473c8f1b10ea337f9ce4ee7014e"},
+      {"name": "processor_config.json", "bytes": 1382, "sha256": "6b938e76555b3e9946890770e1abcd442a4718f34041a58e8139dc8ad34545c9"},
+      {"name": "chat_template.jinja", "bytes": 18683, "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"},
+      {"name": "README.md", "bytes": 28484, "sha256": "04a06469e3d83b941eaa776a3647b8690b5a7cc5c833af2381e5345bb1bb45c0"}
+    ]
+  },
+  "adapter": {
+    "repository": null,
+    "files": [
+      {"name": "adapter_model.safetensors", "bytes": 262373216, "sha256": "7c3d1fcc0a290d80de294388590dfd07aa233f178a629ee3b62d97b5511b59e8"},
+      {"name": "adapter_config.json", "bytes": 1185, "sha256": "026e06fcddfb10c89ec2f7de154d54ce6e16e6b0a3b90e64f4955216984cf584"}
+    ]
+  },
+  "runtime_assets": {
+    "chat_template": {"name": "chat_template.jinja", "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4"},
+    "system_prompt": {"name": "system.txt", "sha256": "4785d4b12df24e679438f640219ff68a68ba402ca7a483bb868deaf96e01fbd2"}
+  },
+  "notes": "Local reuse verifies the exact selected checkpoint and official base files. The system prompt matches training text after stripping its trailing newline. Public adapter download hosting remains pending."
+}

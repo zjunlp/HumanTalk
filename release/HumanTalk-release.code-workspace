@@ -1,0 +1,10 @@
+{
+  "folders": [
+    {"name": "HumanTalk 发布与安装", "path": "."}
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/__pycache__": true
+    }
+  }
+}

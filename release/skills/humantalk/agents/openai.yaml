@@ -1,0 +1,6 @@
+interface:
+  display_name: "HumanTalk"
+  short_description: "用本地模型润色中文草稿，逐段核查原意和结构并修复误改"
+  default_prompt: "使用 $humantalk 润色这份中文草稿，对照原稿核查并修复遗漏和误改。"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,4 @@
+interface:
+  display_name: "安装 HumanTalk"
+  short_description: "根据 GitHub 链接自动获取安装程序，校验配置 HumanTalk 模型和 Skill"
+  default_prompt: "使用 $humantalk-install 根据这个 GitHub 仓库链接安装 HumanTalk，并检查结果。"

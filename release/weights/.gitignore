@@ -1,0 +1,7 @@
+*.safetensors
+*.bin
+*.pt
+*.pth
+.checkpoint-1616-download/
+.gemma-4-12B-it-download/
+gemma-4-12B-it/
