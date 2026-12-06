@@ -1,116 +1,145 @@
-# HumanTalk · 把话说清楚，把原意留下
+<p align="center"><img src="assets/banner.png" alt="HumanTalk：把 AI 腔的中文，改成人写的中文。12B、本地运行、开源权重与数据" width="100%"></p>
 
-[![HumanTalk 中文校样室 · checkpoint-1704](release/huggingface/media/cover.png)](release/huggingface/studio/README.md)
+<p align="center">
+  <a href="https://github.com/zjunlp/HumanTalk/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/zjunlp/HumanTalk?style=flat-square&logo=github&label=stars&color=FFD43B&labelColor=111110"></a>
+  <a href="https://huggingface.co/WangHX2026/HumanTalk"><img alt="Hugging Face 模型" src="https://img.shields.io/badge/model-WangHX2026%2FHumanTalk-FFD43B?style=flat-square&labelColor=111110&logo=huggingface&logoColor=white"></a>
+  <a href="https://huggingface.co/WangHX2026/HumanTalk"><img alt="Hugging Face 下载量" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2FWangHX2026%2FHumanTalk&query=%24.downloads&label=downloads&style=flat-square&logo=huggingface&logoColor=white&color=FFD43B&labelColor=111110"></a>
+  <a href="https://huggingface.co/datasets/WangHX2026/HumanTalk-data"><img alt="Hugging Face 数据集" src="https://img.shields.io/badge/dataset-HumanTalk--data-FFD43B?style=flat-square&labelColor=111110&logo=huggingface&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-EDEDE8?style=flat-square&labelColor=111110"></a>
+  <img alt="基模 google/gemma-4-12B-it" src="https://img.shields.io/badge/base-gemma--4--12B--it-EDEDE8?style=flat-square&labelColor=111110">
+</p>
 
-**先看它怎么改，再决定要不要装。** 安装模型要准备约 24 GB 的基模；翻开校样台只需一个可离线打开的网页。左右两栏是同一份完整短稿的原文与输出，不是挑一句好看的文案当结果。
+<p align="center"><a href="https://huggingface.co/WangHX2026/HumanTalk">模型</a> · <a href="https://huggingface.co/datasets/WangHX2026/HumanTalk-data">数据集</a> · <a href="docs/USAGE.md">使用说明</a> · <a href="eval/README.md">评测</a> · <a href="AGENTS.md">AGENTS.md</a> · <a href="docs/README_en.md">English</a></p>
 
-**[取得交互校样台](release/huggingface/studio/index.html)** · [怎么玩](release/huggingface/studio/README.md) · [让 Agent 安装](#三步接入智能体) · [验证边界](release/docs/validation_status.md)
+<p align="center"><i>A local 12B model that turns AI-flavored Chinese into natural, human-written Chinese, keeping meaning, numbers, terms, code and Markdown intact.</i></p>
 
-在 GitHub 文件页下载 HTML，再用浏览器打开。选择「技术 README」看标题、列表和命令的变化；选择「对照自己的两稿」可以直接检查自己的文字，不上传内容。三个模型样本均为已记录的 1704 输出，不是实时生成。
+**HumanTalk 是一个在你自己电脑上运行的 12B 中文润色模型，专治 AI 生成文本中常见的“不说人话”问题。** 无论是机器翻译的生硬直译、长句堆砌，还是技术文档中过度压缩、缺少关联词的表达，HumanTalk 都能将其转化为自然、清晰、易读的中文。该模型在训练时严格遵循保留原意、数字、专业术语、代码块和 Markdown 结构的原则。整个润色过程都在本地完成，无需将稿件上传到任何在线服务。
 
-两种 Space 各有用途：静态版不需要推理设备；[真实推理版](release/showcase/live/README.md)额外提供「发送原稿并润色」，需先发布权重、配置 GPU，再验证线上调用。两者目前均未上线。
+**部署要求低，16 GB 内存的 MacBook 即可运行。** 模型提供了 Q4_K_M、Q6_K、Q8_0 和 bf16 四种 GGUF 量化版本，最小版本只有 7.4 GB。它支持 transformers、vLLM、llama.cpp 和 Ollama 等主流推理框架，提供兼容 OpenAI 的 API 服务，也能作为 Skill 接入 Claude Code、Codex。安装只需执行一行 `pip install` 命令，首次运行会自动下载模型文件。 **[→ 快速开始](#快速开始)**
 
-![校样室实景：查看逐词删改、原始输出及编辑旁注](release/huggingface/media/proof.png)
+<img src="assets/overview.png" alt="为什么用 HumanTalk：五类写作场景；可读性超过闭源大模型；先保真，再求好读；只改该改的地方。适合谁：科研人员与研究生、工程师与技术写作者、译者与本地化团队、产品与内容运营" width="100%">
 
-<details>
-<summary><strong>打开编辑旁注：哪些改动值得留下，哪些必须还原？</strong></summary>
+## 润色前后
 
-学术样本把“本研究对64个样本进行了分析”改为“本研究共分析了64个样本”，保留了样本数。“可能与数据分布的变化有关”是证据限定，不能顺手改成确定的因果。技术 README 则出现了不必要的结构改动：`# 本地试用说明` 变成 `# 本地试用指南`。好读和保真，要分别检查。
+以下五个片段取自测试集，每类场景一个，按 HumanTalk 相对 Claude Opus 5.5 的可读性领先分数筛选后人工挑选。<b>荧光笔</b>标出 HumanTalk 新写的文字，<b>红色删除线</b>标出原稿中被改掉的文字；HumanTalk 的输出未经任何修改，全部 100 条润色输出见 [eval/outputs.jsonl](eval/outputs.jsonl)。
 
-</details>
+<img src="assets/cases/01_academic_paper.png" alt="学术论文：原稿与 HumanTalk 改写对照" width="100%">
 
-## 润色场景
+<img src="assets/cases/02_technical_doc.png" alt="技术文档：原稿与 HumanTalk 改写对照" width="100%">
 
-- **学术论文中文译稿**。理顺直译长句和生硬语序，把实验过程、因果和比较对象表达清楚。
-- **中文技术文档和 README**。让功能介绍、操作步骤更容易读懂，核对命令、路径、链接和前置条件。
-- **中文博客与文案**。减少重复解释和啰嗦套话，改善句间衔接，保持原有语气与信息。
+<img src="assets/cases/03_textbook.png" alt="教材译文：原稿与 HumanTalk 改写对照" width="100%">
 
-这些是项目润色数据重点覆盖的任务。当前目标 `checkpoint-1704` 的各场景效果和相对优势待评测，生成稿需对照原稿核查和修复。
+<img src="assets/cases/04_product_copy.png" alt="产品文案：原稿与 HumanTalk 改写对照" width="100%">
 
-## 看一条真实训练样本：把「快了多少」说清楚
+<img src="assets/cases/05_research_blog.png" alt="学术博客：原稿与 HumanTalk 改写对照" width="100%">
 
-一句孤零零的「结果。」怎么接回论证？怎样写清扫描性能达到了谁的 **1.3×**？下面是一对从 HumanTalk 的 ABG 训练集选出的完整学术样本（`A150_s0394_02_03`）。参考改写把实验过程、优化手段和性能提升分开讲，读者能马上找到比较对象。
+## 评测结果
 
-**训练输入**
+<img src="assets/eval.png" alt="可读性评测：HumanTalk 相对各模型在阅读负担、信息组织、语法连贯三个维度上的优势与合计" width="100%">
 
-> 我们通过消融研究评估 DMTree 设计的有效性。从基本 FP-B+-tree 开始，逐一应用我们的设计，展示其对性能的影响。结果。
->
-> RDMA 优化（RDMA Opt）。首先启用 RDMA 优化，避免冗余网络资源消耗。相比 FP-B+-tree，这项设计使扫描性能达到其 1.3×。它通过过滤空键值条目，缓解扫描时的带宽瓶颈，减少带宽资源浪费。
+在 100 条训练时没有见过的测试稿上，由 Claude Sonnet 5.5 对两份改写做盲评。HumanTalk 只用一句简短的提示词，可读性领先使用同一提示词的 Claude Opus 5.5、GPT-6.1 Sol 和 DeepSeek Flash；对手换成 [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills) 中的 nature-polishing 提示词后，HumanTalk 仍领先 Claude Opus 5.5 和 DeepSeek Flash，并小幅领先 GPT-6.1 Sol。
 
-**训练目标 · 参考改写**
+<img src="assets/dimensions.png" alt="评测维度：阅读负担、信息组织、语法连贯，以及各自检查的问题" width="100%">
 
-> 为评估 DMTree 各项设计的有效性，我们开展了消融研究：以基本 FP-B+-tree 为起点，逐一应用各项设计，考察其对性能的影响。结果如下。
->
-> 首先，我们启用 RDMA 优化（RDMA Opt），以避免不必要的网络资源消耗。该优化通过过滤空键值条目，减少扫描时的带宽资源浪费，缓解带宽瓶颈。启用后，扫描性能达到 FP-B+-tree 扫描性能的 1.3×。
+测试稿覆盖五类场景（学术论文 25、技术文档 25、教材 15、产品文案 15、学术博客 20）。裁判同时阅读两份改写，不看原文，也不知道它们来自哪个模型，逐项排查上图列出的问题，在阅读负担、信息组织、语法连贯三个维度上各给出 −2 到 +2 的相对分，合计为三者之和。对手配置、置信区间与胜负场次、分场景结果、HumanTalk 的含义可靠性评审，以及每个系统的全部输出和逐条评审记录，见 [eval/](eval/README.md)。
 
-这组文字展示项目如何构建润色训练对。它不是 `checkpoint-1704` 的生成结果，也未证实属于这版的 `release_v1` 训练快照；请勿用于评定这个 checkpoint 的效果。
+## 快速开始
 
-## 三步接入智能体
-
-当前发布目标为 **`gemma-4-12b_lora_sft_v001 / checkpoint-1704`**。权重已核实并下载到准备者本地。已有对应权重时，安装 Skill 会校验并复用；没有本地权重的用户仍需等待公开 adapter 下载地址。
-
-1. **把仓库链接发给智能体**。发送 `https://github.com/zjunlp/HumanTalk`，并说“请按照仓库的安装 Skill 为我安装 HumanTalk，完成后检查结果”。无需下载或转发 Skill 文件、解压发布包或手动运行命令。
-2. **智能体自行获取 Skill 并安装**。它从 README 找到[标准安装 Skill](release/skills/humantalk-install/SKILL.md)，固定 GitHub 提交，自动下载并校验对应安装 ZIP，获取 Python 和依赖，获取或复用模型。随后注册安装和润色两个 Skill，检查结果。
-3. **使用**。在新会话调用[润色 Skill](release/skills/humantalk/SKILL.md)。模型生成润色稿后，智能体逐段对照原稿，恢复丢失的限定、事实或结构，再交付。
-
-```text
-请使用 HumanTalk 润色刚生成的中文项目说明，保留事实、数字和 Markdown 结构。
-```
-
-| 用途 | Codex | Claude Code |
-| --- | --- | --- |
-| 安装或更新 | `$humantalk-install` | `/humantalk-install` |
-| 润色、核查、修复 | `$humantalk` | `/humantalk` |
-
-首次安装只需提供仓库链接和安装请求；标准 `SKILL.md` 是智能体主动获取的入口，不要求用户区分“源文件”和“分发文件”。智能体需要的联网、执行和目录写入权限仍按框架规则确认。已注册后可以使用表中的安装命令。私有仓库需具备读取权限。
-
-模型在首次请求时加载，空闲五分钟后退出。润色请求由本地服务处理，智能体读取输出后继续完成任务。
-
-HumanTalk 是由智能体调用的本地润色工具，不替换 Codex 或 Claude Code 的主模型。自动安装不代表低内存设备也能运行模型，需满足下文的设备要求。
-
-## 直接处理文件
-
-安装完成后，Apple Silicon macOS 用户可用下面的命令处理完整草稿。
+### 安装
 
 ```bash
-~/.humantalk/venv/bin/python ~/.humantalk/runtime/humantalk_local.py polish --input draft.md --output polished.md
+git clone https://github.com/zjunlp/HumanTalk.git && cd HumanTalk
+pip install -e .
+humantalk install                          # 启动安装向导
 ```
 
-Windows x64 用户可在 PowerShell 中运行下面的命令。
+`humantalk install` 会扫描本机的内存和显卡，推荐运行方式和模型文件，替你安装所需依赖，并询问是否把 HumanTalk 安装为 Claude Code / Codex 的 Skill。`humantalk doctor` 可以随时查看本机的运行环境和已保存的设置。
 
-```powershell
-& "$env:USERPROFILE\.humantalk\venv\Scripts\python.exe" "$env:USERPROFILE\.humantalk\runtime\humantalk_local.py" polish --input draft.md --output polished.md
+> [!TIP]
+> **想让 AI 智能体帮你装？** 直接把下面的文字复制到 Claude Code、Codex 等智能体的对话框：
+>
+> ```text
+> 请帮我安装 github.com/zjunlp/HumanTalk 项目到本地，该项目根目录下有一个 AGENTS.md 文件供你参考。
+> ```
+>
+> **想手动安装？** 见 [手动安装](docs/USAGE.md#安装)。
+
+### 使用
+
+```bash
+humantalk polish draft.md -o polished.md   # 对 draft.md 进行润色，结果写入 polished.md
+cat draft.md | humantalk polish            # 也可以从标准输入流读取，结果打印到终端
 ```
 
-输入和输出均为 UTF-8 文件。输入超出配置的序列长度、生成达到输出上限或缺少回答结束标记时，程序会返回错误。成功生成后再写入输出文件。
+第一次运行时，会自动下载模型文件；国内网络环境下载慢时，在命令前加上 `HF_ENDPOINT=https://hf-mirror.com`。
 
-## 当前模型版本
+长文切分、坏块重写、JSON 统计等命令行参数，以及 Python 调用、部署成服务（vLLM、llama.cpp、Ollama）和速度实测，见 [使用说明](docs/USAGE.md)。
 
-默认安装目标为 **`gemma-4-12b_lora_sft_v001 / checkpoint-1704`**，使用匹配的 `google/gemma-4-12B-it` 基模。训练划分为 train 6,801 / validation 926 / test 929，覆盖 A–E 场景。1704 是第 4 轮结束的 checkpoint，没有切换到后续第 6 轮权重。详见[模型卡](release/huggingface/README.md)。
+> [!TIP]
+> **想直接接入 AI 智能体使用？** 运行下面的命令，把 HumanTalk 安装完 Claude Code / Codex 的 Skill（安装向导里已经装过的可以跳过）。重启后在对话里说“帮我润色这段”即可调用，智能体会在交付前对照原文核对事实。
+>
+> ```bash
+> humantalk install-skill
+> ```
 
-完整安装 Skill 支持用 `--verify-local-model` 对已有基模、1704 adapter 和训练提示词进行 SHA-256 校验，再生成本机配置。公开 adapter 下载地址仍未接入，默认远端安装会说明缺项并停止；本地配置成功不等于其他用户已能自动下载，也不等于模型生成通过。
+## 文件
 
-## 设备要求与验证状态
+模型发布在 [Hugging Face](https://huggingface.co/WangHX2026/HumanTalk)，安装程序按设备自动选择：
 
-此前测试的原精度 Gemma 12B，16 位参数存储约 24 GB，运行还需要额外内存。`checkpoint-1704` 的设备要求以对应权重实测为准。程序会在参数本身超过设备容量时提前提示。
+| 文件 | 大小 | 实测峰值内存 ¹ | 建议内存 | 适合 |
+| --- | ---: | ---: | ---: | --- |
+| `model-0000*-of-00007.safetensors` 等 | 23.4 GB | — | 空闲显存 ≥ 28 GB | bf16 合并权重：transformers、vLLM |
+| `humantalk-12b-Q8_0.gguf` | 12.7 GB | 14.3 GB | ≥ 24 GB | llama.cpp / Ollama，**内存够时推荐**，与 bf16 输出几乎一致 |
+| `humantalk-12b-Q6_K.gguf` | 9.8 GB | 11.4 GB | ≥ 16 GB | 质量接近 Q8_0 |
+| `humantalk-12b-Q4_K_M.gguf` | 7.4 GB | 14.2 GB ² | ≥ 16 GB | 体积最小（`humantalk` 默认），偶尔不如 Q8_0 准确 |
+| `humantalk-12b-bf16.gguf` | 23.8 GB | 25.2 GB | ≥ 32 GB | 无损 GGUF |
+| `lora/` | 262 MB | | | 只含 LoRA，配合 `google/gemma-4-12B-it` 使用 |
 
-| 环境或步骤 | 当前结果 |
-| --- | --- |
-| Linux CPU 真实推理 | 1704 的三条短文生成、认证及空闲退出通过；README 标题和列表格式被改动 |
-| Apple Silicon Mac 安装 | 从 GitHub 完整安装 Skill 完成 1704 环境、配置和两个框架注册；16 GiB Mac 原精度生成未通过内存预检 |
-| Windows x64 安装 | CPU 依赖解析通过，实机安装与运行待验证 |
-| Windows / Apple Silicon Mac 模型生成 | 待具备足够内存或显存的设备验证 |
-| Codex / Claude Code 内完整调用 | 智能体发现 Skill、实际调用和交稿全过程待验证 |
-| Intel Mac / Windows ARM | 当前 PyTorch 2.11.0 缺少对应安装包，待适配 |
+¹ Linux 服务器上 `llama-server`（纯 CPU，16k 上下文）的最大常驻内存；Apple Silicon 尚未实测。
+² x86 CPU 上 llama.cpp 会把 Q4_K 权重重排成更快的格式，相当于多占一份；不重排时（Mac、GPU）约为文件大小加 1.5 GB。
 
-运行代码提供 CPU、CUDA 和 MPS 设备选择。独立质量评测和量化版本仍在准备。
+本仓库：
 
-已知质量问题包括长文中的限定和说明遗漏、标题改写、列表样式变化，以及引用文本被再次润色。使用时需核对原意、事实、数字、否定、条件、技术字面量、引用及全文完整性。
+```text
+HumanTalk/
+├── humantalk/                 Python 包：命令行、推理后端、长文切分
+│   └── skill/SKILL.md         Claude Code / Codex Skill（humantalk install-skill 安装）
+├── integrations/
+│   └── ollama/Modelfile       Ollama 配置
+├── docs/                      使用说明（安装、命令行、部署、排错）、训练、数据
+├── eval/                      评测提示词、各系统输出、逐条评审记录与统计
+├── assets/                    README 用到的图片
+└── AGENTS.md                  给智能体的安装流程
+```
 
-本机安装测试见 [Mac 测试摘要](release/docs/mac_install_status.md)：配置成功不等于 16 GiB Mac 能运行原精度 12B，也不等于没有本地权重的用户已能自动下载。
+## 数据集构建
 
-## 许可与更多信息
+<img src="assets/data.png" alt="数据构建流程：问题稿、多轮润色、对齐与核对；DPO 偏好数据的构造" width="100%">
 
-GitHub 代码和 Skill 采用仓库的 MIT 许可；官方匹配基模使用 Apache 2.0。HumanTalk adapter 的许可由模型所有者另行确认。
+**覆盖五类常见中文写作场景。** 学术写作（学术论文、学术博客）、技术文档与 README、教材译文、产品宣传文案，都是中文写作中最常遇到“读着别扭”的地方。
 
-[预览模型仓库](https://huggingface.co/WangHX2026/HumanTalk-preview) · [Codex Skills](https://developers.openai.com/codex/skills) · [Claude Code Skills](https://code.claude.com/docs/en/skills)
+**问题稿来自 AI 的真实产出。** 264 篇论文、350 篇技术文档和 5 本教材片段的大模型中文译稿，以及大模型直接写出的产品文案与学术博客。直译腔、长句堆叠、名词堆砌、过度压缩、关联词缺失，正是 AI 写中文时最常见的毛病。
+
+**终稿先保真，再求好读。** 每份终稿经多轮润色后，还要逐段对齐回问题稿，补回润色中漏掉或改错的信息；产品文案以原稿为唯一事实基准，价格、参数、适用范围必须与原稿完全一致，只打最小补丁，并经过独立模型复审；每一步都机械核对代码块、标题、段落和链接。
+
+全部训练与测试数据公开在 [HumanTalk-data](https://huggingface.co/datasets/WangHX2026/HumanTalk-data)：SFT 12,411 条、DPO 4,270 对、测试 1,048 条。构造细节见 [docs/DATA.md](docs/DATA.md)。
+
+## 训练流程
+
+<img src="assets/training.png" alt="训练流程：gemma-4-12B-it 经编辑加权 SFT 与加权 DPO + RPO 得到 HumanTalk" width="100%">
+
+**像编辑一样动刀，只改该改的地方。** 好的编辑不会把整篇稿子推倒重写，而是精准地改掉别扭的那几处。一篇润色稿里，大部分文字本就该原样保留，真正值得学的是少数改动。HumanTalk 在训练中把注意力放在这些改动上：照抄原文的部分权重为 1，改动处权重为 3，开始偏离原文的那个关键位置权重为 5。于是模型学会的是判断“哪里该改、怎么改”，而不是凭感觉整段重写。
+
+**专门练过“不改错”。** 只学正确答案还不够，模型还得知道什么是错的。在偏好训练阶段，我们拿模型自己的润色结果，有意植入 2 到 15 处缺陷，让它在“好版本”和“坏版本”之间反复比较、学会避开。其中约 40% 是最隐蔽也最危险的改意错误：把条件和因果的关系弄反、把 A 做的事安到 B 头上、把“可能”改成“一定”、把专业术语换成看似相近的词、悄悄删掉前提和限定。训练信号集中在两个版本开始分岔的位置，让模型准确记住“在这里一步走错，意思就变了”。
+
+完整超参数见 [docs/TRAINING.md](docs/TRAINING.md)。
+
+## 局限
+
+- 只针对中文润色训练，不适合翻译、摘要、扩写或英文润色。
+- 模型输出仍可能遗漏限定条件、改动标题措辞或格式、改变原意。用于正式场合前，请对照原文核对事实、数字、否定、条件和技术字面量。
+- 训练样本最长约 6,000 字，更长的文稿会被切分后逐段处理。
+
+## 许可
+
+代码、模型与数据集均以 [Apache License 2.0](LICENSE) 发布。基模 `google/gemma-4-12B-it` 同为 Apache 2.0。

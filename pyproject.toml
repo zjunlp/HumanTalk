@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "humantalk"
+version = "0.1.0"
+description = "HumanTalk: local inference for a Chinese text-polishing model"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = []  # the llama.cpp and server backends only need the standard library
+
+[project.optional-dependencies]
+transformers = [
+    "torch>=2.6",
+    "transformers>=5.23,<6",  # Gemma 4 support
+    "accelerate>=1.10",
+]
+
+[project.scripts]
+humantalk = "humantalk.cli:main"
+
+[project.urls]
+Model = "https://huggingface.co/WangHX2026/HumanTalk"
+Dataset = "https://huggingface.co/datasets/WangHX2026/HumanTalk-data"
+Demo = "https://huggingface.co/spaces/WangHX2026/HumanTalk"
+
+[tool.setuptools]
+packages = ["humantalk"]
+
+[tool.setuptools.package-data]
+humantalk = ["skill/*.md"]  # the Claude Code / Codex Skill, installed by `humantalk install-skill`

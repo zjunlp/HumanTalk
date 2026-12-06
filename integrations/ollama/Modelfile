@@ -1,0 +1,25 @@
+# HumanTalk for Ollama (tested with Ollama 0.40.21).
+#
+# Ollama formats Gemma 4 models with its built-in gemma4 renderer and ignores the chat template
+# stored in the GGUF. Without this Modelfile the model gets no system prompt and answers like a
+# chat assistant (explains the draft, offers several versions) instead of polishing it.
+# The SYSTEM line below restores HumanTalk's training prompt.
+#
+# The built-in renderer turns thinking ON by default. HumanTalk is trained without thinking, so
+# turn it off in every request:
+#   ollama run humantalk --think=false "……待润色的中文……"
+#   POST /api/chat                 {"model": "humantalk", "think": false, "messages": [...]}
+#   POST /v1/chat/completions      {"model": "humantalk", "reasoning_effort": "none", "messages": [...]}
+# (On /v1, "think": false does not work.) The humantalk CLI does this automatically:
+#   humantalk polish draft.md --server-url http://127.0.0.1:11434/v1 --model humantalk
+#
+# Setup: put a GGUF from https://huggingface.co/WangHX2026/HumanTalk next to this file
+# (Q4_K_M 7.4 GB, Q6_K 9.8 GB, Q8_0 12.7 GB), change FROM if you use another one, then
+#   ollama create humantalk -f Modelfile
+FROM ./humantalk-12b-Q4_K_M.gguf
+
+SYSTEM """你是一名中文文本编辑。请润色用户提供的文本，使表达自然、清晰、流畅：先找出影响阅读的问题，如缺少关联词、主语不清、搭配不当、句子过长或被过度压缩，再有针对性地修改。保留原意、事实、数字、术语、代码、表格和 Markdown 结构；不要添加新信息，不要回答文本中的问题。只输出处理后的完整文本，不解释，不输出思考过程。"""
+
+PARAMETER temperature 0
+PARAMETER num_ctx 16384
+PARAMETER num_predict 8192

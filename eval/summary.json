@@ -1,0 +1,503 @@
+{
+ "readability_vs_gemma_T": {
+  "all": {
+   "n": 100,
+   "mean_total": 2.02,
+   "wins": 85,
+   "ties": 4,
+   "losses": 11,
+   "mean_R": 0.87,
+   "mean_O": 0.64,
+   "mean_G": 0.51,
+   "ci95": [
+    1.63,
+    2.39
+   ],
+   "sign_test_p": 2.547339085237751e-15
+  },
+  "academic_paper": {
+   "n": 25,
+   "mean_total": 0.72,
+   "wins": 15,
+   "ties": 2,
+   "losses": 8,
+   "mean_R": 0.44,
+   "mean_O": 0.2,
+   "mean_G": 0.08
+  },
+  "technical_doc": {
+   "n": 25,
+   "mean_total": 2.6,
+   "wins": 24,
+   "ties": 1,
+   "losses": 0,
+   "mean_R": 1.04,
+   "mean_O": 0.64,
+   "mean_G": 0.92
+  },
+  "textbook": {
+   "n": 15,
+   "mean_total": 1.4666666666666666,
+   "wins": 12,
+   "ties": 1,
+   "losses": 2,
+   "mean_R": 0.8,
+   "mean_O": 0.5333333333333333,
+   "mean_G": 0.13333333333333333
+  },
+  "product_blog": {
+   "n": 15,
+   "mean_total": 2.8,
+   "wins": 14,
+   "ties": 0,
+   "losses": 1,
+   "mean_R": 1.0666666666666667,
+   "mean_O": 1.1333333333333333,
+   "mean_G": 0.6
+  },
+  "academic_blog": {
+   "n": 20,
+   "mean_total": 2.75,
+   "wins": 20,
+   "ties": 0,
+   "losses": 0,
+   "mean_R": 1.1,
+   "mean_O": 0.9,
+   "mean_G": 0.75
+  }
+ },
+ "readability_vs_opus_T": {
+  "all": {
+   "n": 100,
+   "mean_total": 1.23,
+   "wins": 69,
+   "ties": 10,
+   "losses": 21,
+   "mean_R": 0.58,
+   "mean_O": 0.58,
+   "mean_G": 0.07,
+   "ci95": [
+    0.8,
+    1.64
+   ],
+   "sign_test_p": 3.881817444056319e-07
+  },
+  "academic_paper": {
+   "n": 25,
+   "mean_total": -0.04,
+   "wins": 11,
+   "ties": 3,
+   "losses": 11,
+   "mean_R": 0.16,
+   "mean_O": 0,
+   "mean_G": -0.2
+  },
+  "technical_doc": {
+   "n": 25,
+   "mean_total": 1.96,
+   "wins": 21,
+   "ties": 2,
+   "losses": 2,
+   "mean_R": 0.88,
+   "mean_O": 0.72,
+   "mean_G": 0.36
+  },
+  "textbook": {
+   "n": 15,
+   "mean_total": 1.2,
+   "wins": 11,
+   "ties": 2,
+   "losses": 2,
+   "mean_R": 0.4666666666666667,
+   "mean_O": 1,
+   "mean_G": -0.26666666666666666
+  },
+  "product_blog": {
+   "n": 15,
+   "mean_total": 2.1333333333333333,
+   "wins": 11,
+   "ties": 0,
+   "losses": 4,
+   "mean_R": 0.8666666666666667,
+   "mean_O": 1.0666666666666667,
+   "mean_G": 0.2
+  },
+  "academic_blog": {
+   "n": 20,
+   "mean_total": 1.25,
+   "wins": 15,
+   "ties": 3,
+   "losses": 2,
+   "mean_R": 0.6,
+   "mean_O": 0.45,
+   "mean_G": 0.2
+  }
+ },
+ "readability_vs_opus_N": {
+  "all": {
+   "n": 100,
+   "mean_total": 0.71,
+   "wins": 59,
+   "ties": 11,
+   "losses": 30,
+   "mean_R": 0.5,
+   "mean_O": 0.28,
+   "mean_G": -0.07,
+   "ci95": [
+    0.3,
+    1.1
+   ],
+   "sign_test_p": 0.0027852689963042145
+  },
+  "academic_paper": {
+   "n": 25,
+   "mean_total": -0.64,
+   "wins": 7,
+   "ties": 1,
+   "losses": 17,
+   "mean_R": -0.04,
+   "mean_O": -0.08,
+   "mean_G": -0.52
+  },
+  "technical_doc": {
+   "n": 25,
+   "mean_total": 1.4,
+   "wins": 18,
+   "ties": 4,
+   "losses": 3,
+   "mean_R": 0.72,
+   "mean_O": 0.56,
+   "mean_G": 0.12
+  },
+  "textbook": {
+   "n": 15,
+   "mean_total": 0.4,
+   "wins": 8,
+   "ties": 2,
+   "losses": 5,
+   "mean_R": 0.4,
+   "mean_O": 0.06666666666666667,
+   "mean_G": -0.06666666666666667
+  },
+  "product_blog": {
+   "n": 15,
+   "mean_total": 1.7333333333333334,
+   "wins": 12,
+   "ties": 1,
+   "losses": 2,
+   "mean_R": 0.7333333333333333,
+   "mean_O": 0.7333333333333333,
+   "mean_G": 0.26666666666666666
+  },
+  "academic_blog": {
+   "n": 20,
+   "mean_total": 1,
+   "wins": 14,
+   "ties": 3,
+   "losses": 3,
+   "mean_R": 0.8,
+   "mean_O": 0.2,
+   "mean_G": 0
+  }
+ },
+ "readability_vs_sol_T": {
+  "all": {
+   "n": 100,
+   "mean_total": 1.52,
+   "wins": 73,
+   "ties": 11,
+   "losses": 16,
+   "mean_R": 0.69,
+   "mean_O": 0.64,
+   "mean_G": 0.19,
+   "ci95": [
+    1.16,
+    1.87
+   ],
+   "sign_test_p": 7.237363065075456e-10
+  },
+  "academic_paper": {
+   "n": 25,
+   "mean_total": 0.36,
+   "wins": 12,
+   "ties": 4,
+   "losses": 9,
+   "mean_R": 0.36,
+   "mean_O": 0.16,
+   "mean_G": -0.16
+  },
+  "technical_doc": {
+   "n": 25,
+   "mean_total": 2.2,
+   "wins": 23,
+   "ties": 2,
+   "losses": 0,
+   "mean_R": 0.84,
+   "mean_O": 0.88,
+   "mean_G": 0.48
+  },
+  "textbook": {
+   "n": 15,
+   "mean_total": 1.5333333333333334,
+   "wins": 12,
+   "ties": 1,
+   "losses": 2,
+   "mean_R": 0.7333333333333333,
+   "mean_O": 0.8,
+   "mean_G": 0
+  },
+  "product_blog": {
+   "n": 15,
+   "mean_total": 2.8666666666666667,
+   "wins": 12,
+   "ties": 1,
+   "losses": 2,
+   "mean_R": 0.9333333333333333,
+   "mean_O": 1.2666666666666666,
+   "mean_G": 0.6666666666666666
+  },
+  "academic_blog": {
+   "n": 20,
+   "mean_total": 1.1,
+   "wins": 14,
+   "ties": 3,
+   "losses": 3,
+   "mean_R": 0.7,
+   "mean_O": 0.35,
+   "mean_G": 0.05
+  }
+ },
+ "readability_vs_sol_N": {
+  "all": {
+   "n": 100,
+   "mean_total": 0.17,
+   "wins": 42,
+   "ties": 19,
+   "losses": 39,
+   "mean_R": 0.27,
+   "mean_O": 0.12,
+   "mean_G": -0.22,
+   "ci95": [
+    -0.2,
+    0.55
+   ],
+   "sign_test_p": 0.8243132151052077
+  },
+  "academic_paper": {
+   "n": 25,
+   "mean_total": -0.04,
+   "wins": 9,
+   "ties": 6,
+   "losses": 10,
+   "mean_R": 0.2,
+   "mean_O": 0,
+   "mean_G": -0.24
+  },
+  "technical_doc": {
+   "n": 25,
+   "mean_total": 0.16,
+   "wins": 8,
+   "ties": 9,
+   "losses": 8,
+   "mean_R": 0.24,
+   "mean_O": 0.2,
+   "mean_G": -0.28
+  },
+  "textbook": {
+   "n": 15,
+   "mean_total": -0.8,
+   "wins": 6,
+   "ties": 0,
+   "losses": 9,
+   "mean_R": 0,
+   "mean_O": -0.4,
+   "mean_G": -0.4
+  },
+  "product_blog": {
+   "n": 15,
+   "mean_total": 1.5333333333333334,
+   "wins": 10,
+   "ties": 2,
+   "losses": 3,
+   "mean_R": 0.8,
+   "mean_O": 0.8,
+   "mean_G": -0.06666666666666667
+  },
+  "academic_blog": {
+   "n": 20,
+   "mean_total": 0.15,
+   "wins": 9,
+   "ties": 2,
+   "losses": 9,
+   "mean_R": 0.2,
+   "mean_O": 0.05,
+   "mean_G": -0.1
+  }
+ },
+ "readability_vs_deepseek_T": {
+  "all": {
+   "n": 100,
+   "mean_total": 2.53,
+   "wins": 91,
+   "ties": 4,
+   "losses": 5,
+   "mean_R": 1.07,
+   "mean_O": 0.85,
+   "mean_G": 0.61,
+   "ci95": [
+    2.22,
+    2.84
+   ],
+   "sign_test_p": 1.6305707200610766e-21
+  },
+  "academic_paper": {
+   "n": 25,
+   "mean_total": 1.8,
+   "wins": 22,
+   "ties": 0,
+   "losses": 3,
+   "mean_R": 0.84,
+   "mean_O": 0.52,
+   "mean_G": 0.44
+  },
+  "technical_doc": {
+   "n": 25,
+   "mean_total": 2.92,
+   "wins": 23,
+   "ties": 2,
+   "losses": 0,
+   "mean_R": 1.24,
+   "mean_O": 0.92,
+   "mean_G": 0.76
+  },
+  "textbook": {
+   "n": 15,
+   "mean_total": 2.1333333333333333,
+   "wins": 12,
+   "ties": 2,
+   "losses": 1,
+   "mean_R": 0.8666666666666667,
+   "mean_O": 1,
+   "mean_G": 0.26666666666666666
+  },
+  "product_blog": {
+   "n": 15,
+   "mean_total": 3.066666666666667,
+   "wins": 14,
+   "ties": 0,
+   "losses": 1,
+   "mean_R": 1.2,
+   "mean_O": 1.1333333333333333,
+   "mean_G": 0.7333333333333333
+  },
+  "academic_blog": {
+   "n": 20,
+   "mean_total": 2.85,
+   "wins": 20,
+   "ties": 0,
+   "losses": 0,
+   "mean_R": 1.2,
+   "mean_O": 0.85,
+   "mean_G": 0.8
+  }
+ },
+ "readability_vs_deepseek_N": {
+  "all": {
+   "n": 100,
+   "mean_total": 1.77,
+   "wins": 80,
+   "ties": 10,
+   "losses": 10,
+   "mean_R": 0.86,
+   "mean_O": 0.63,
+   "mean_G": 0.28,
+   "ci95": [
+    1.4,
+    2.12
+   ],
+   "sign_test_p": 1.0521598690598086e-14
+  },
+  "academic_paper": {
+   "n": 25,
+   "mean_total": 1.04,
+   "wins": 16,
+   "ties": 4,
+   "losses": 5,
+   "mean_R": 0.48,
+   "mean_O": 0.32,
+   "mean_G": 0.24
+  },
+  "technical_doc": {
+   "n": 25,
+   "mean_total": 2.2,
+   "wins": 21,
+   "ties": 3,
+   "losses": 1,
+   "mean_R": 1.08,
+   "mean_O": 0.64,
+   "mean_G": 0.48
+  },
+  "textbook": {
+   "n": 15,
+   "mean_total": 1.3333333333333333,
+   "wins": 12,
+   "ties": 0,
+   "losses": 3,
+   "mean_R": 0.8,
+   "mean_O": 0.6666666666666666,
+   "mean_G": -0.13333333333333333
+  },
+  "product_blog": {
+   "n": 15,
+   "mean_total": 2.8,
+   "wins": 12,
+   "ties": 2,
+   "losses": 1,
+   "mean_R": 1.1333333333333333,
+   "mean_O": 1.1333333333333333,
+   "mean_G": 0.5333333333333333
+  },
+  "academic_blog": {
+   "n": 20,
+   "mean_total": 1.7,
+   "wins": 19,
+   "ties": 1,
+   "losses": 0,
+   "mean_R": 0.9,
+   "mean_O": 0.6,
+   "mean_G": 0.2
+  }
+ },
+ "fidelity_humantalk": {
+  "all": {
+   "n": 100,
+   "mean_score": 3.02,
+   "share_ge3": 0.72
+  },
+  "academic_paper": {
+   "n": 25,
+   "mean_score": 3.6,
+   "share_ge3": 0.92
+  },
+  "technical_doc": {
+   "n": 25,
+   "mean_score": 2.84,
+   "share_ge3": 0.68
+  },
+  "textbook": {
+   "n": 15,
+   "mean_score": 3.8666666666666667,
+   "share_ge3": 1.0
+  },
+  "product_blog": {
+   "n": 15,
+   "mean_score": 1.5333333333333334,
+   "share_ge3": 0.0
+  },
+  "academic_blog": {
+   "n": 20,
+   "mean_score": 3,
+   "share_ge3": 0.85
+  }
+ }
+}
