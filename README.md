@@ -9,13 +9,16 @@
   <img alt="基模 google/gemma-4-12B-it" src="https://img.shields.io/badge/base-gemma--4--12B--it-EDEDE8?style=flat-square&labelColor=111110">
 </p>
 
-<p align="center"><a href="https://huggingface.co/WangHX2026/HumanTalk">模型</a> · <a href="https://huggingface.co/datasets/WangHX2026/HumanTalk-data">数据集</a> · <a href="docs/USAGE.md">使用说明</a> · <a href="eval/README.md">评测</a> · <a href="AGENTS.md">AGENTS.md</a> · <a href="docs/README_en.md">English</a></p>
+<p align="center"><a href="https://huggingface.co/spaces/pigqq123/humantalk-studio"><strong>在线校样室</strong></a> · <a href="https://huggingface.co/WangHX2026/HumanTalk">模型</a> · <a href="https://huggingface.co/datasets/WangHX2026/HumanTalk-data">数据集</a> · <a href="docs/USAGE.md">使用说明</a> · <a href="eval/README.md">评测</a> · <a href="AGENTS.md">AGENTS.md</a> · <a href="docs/README_en.md">English</a></p>
 
 <p align="center"><i>A local 12B model that turns AI-flavored Chinese into natural, human-written Chinese, keeping meaning, numbers, terms, code and Markdown intact.</i></p>
 
 **HumanTalk 是一个在你自己电脑上运行的 12B 中文润色模型，专治 AI 生成文本中常见的“不说人话”问题。** 无论是机器翻译的生硬直译、长句堆砌，还是技术文档中过度压缩、缺少关联词的表达，HumanTalk 都能将其转化为自然、清晰、易读的中文。该模型在训练时严格遵循保留原意、数字、专业术语、代码块和 Markdown 结构的原则。整个润色过程都在本地完成，无需将稿件上传到任何在线服务。
 
 **部署要求低，16 GB 内存的 MacBook 即可运行。** 模型提供了 Q4_K_M、Q6_K、Q8_0 和 bf16 四种 GGUF 量化版本，最小版本只有 7.4 GB。它支持 transformers、vLLM、llama.cpp 和 Ollama 等主流推理框架，提供兼容 OpenAI 的 API 服务，也能作为 Skill 接入 Claude Code、Codex。安装只需执行一行 `pip install` 命令，首次运行会自动下载模型文件。 **[→ 快速开始](#快速开始)**
+
+> [!TIP]
+> **想先体验编辑流程？** 打开 [HumanTalk 在线校样室](https://huggingface.co/spaces/pigqq123/humantalk-studio)，可以导入 Markdown、逐条采纳或撤销建议、对照修改并下载定稿。当前工作台在浏览器内运行，不上传草稿，也不调用云端模型；三份模型样本来自 `checkpoint-1704` 的真实输出。平台源码见 [`docs/studio/`](docs/studio/)。
 
 <img src="assets/overview.png" alt="为什么用 HumanTalk：五类写作场景；可读性超过闭源大模型；先保真，再求好读；只改该改的地方。适合谁：科研人员与研究生、工程师与技术写作者、译者与本地化团队、产品与内容运营" width="100%">
 
