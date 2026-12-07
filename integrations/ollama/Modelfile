@@ -13,7 +13,7 @@
 # (On /v1, "think": false does not work.) The humantalk CLI does this automatically:
 #   humantalk polish draft.md --server-url http://127.0.0.1:11434/v1 --model humantalk
 #
-# Setup: put a GGUF from https://huggingface.co/WangHX2026/HumanTalk next to this file
+# Setup: put a GGUF from https://huggingface.co/zjunlp/HumanTalk next to this file
 # (Q4_K_M 7.4 GB, Q6_K 9.8 GB, Q8_0 12.7 GB), change FROM if you use another one, then
 #   ollama create humantalk -f Modelfile
 FROM ./humantalk-12b-Q4_K_M.gguf

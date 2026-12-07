@@ -23,7 +23,7 @@ from pathlib import Path
 from . import config
 from .prompt import messages
 
-REPO = "WangHX2026/HumanTalk"
+REPO = "zjunlp/HumanTalk"
 DEFAULT_QUANT = "Q4_K_M"
 MAX_NEW_TOKENS = 8192
 

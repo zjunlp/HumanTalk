@@ -1,6 +1,6 @@
 # 训练
 
-HumanTalk 在 `google/gemma-4-12B-it` 上做了两阶段 LoRA 微调：先监督微调（SFT），再做偏好优化（DPO + RPO）。两个阶段都只用文本、不开思考模式，系统提示词与推理时相同（见 `humantalk/prompt.py`）。训练数据见 [HumanTalk-data](https://huggingface.co/datasets/WangHX2026/HumanTalk-data) 和 [DATA.md](DATA.md)。
+HumanTalk 在 `google/gemma-4-12B-it` 上做了两阶段 LoRA 微调：先监督微调（SFT），再做偏好优化（DPO + RPO）。两个阶段都只用文本、不开思考模式，系统提示词与推理时相同（见 `humantalk/prompt.py`）。训练数据见 [HumanTalk-data](https://huggingface.co/datasets/zjunlp/HumanTalk-data) 和 [DATA.md](DATA.md)。
 
 本仓库不包含训练代码，下面记录复现所需的全部设置。
 

@@ -4,7 +4,7 @@
 
 ## 评测集
 
-test100 是从 [HumanTalk-data](https://huggingface.co/datasets/WangHX2026/HumanTalk-data) 原测试划分中抽取的 100 条样本，与 SFT、DPO 训练数据都没有重叠。按场景保底抽样：
+test100 是从 [HumanTalk-data](https://huggingface.co/datasets/zjunlp/HumanTalk-data) 原测试划分中抽取的 100 条样本，与 SFT、DPO 训练数据都没有重叠。按场景保底抽样：
 
 | 场景 | `scene_name` | 条数 |
 | --- | --- | ---: |

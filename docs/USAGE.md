@@ -25,7 +25,7 @@
 
 内存低于 16 GB 的设备不建议运行。“建议内存”已给系统和其他程序留出余量，内存紧张时优先选较小的文件。
 
-模型仓库 [WangHX2026/HumanTalk](https://huggingface.co/WangHX2026/HumanTalk) 中，根目录是 bf16 合并权重（`model-0000*-of-00007.safetensors` 等），另有上表四个 GGUF，以及只含 LoRA 的 `lora/` 目录（262 MB，配合 `google/gemma-4-12B-it` 使用，见下文 [Python](#python)）。
+模型仓库 [zjunlp/HumanTalk](https://huggingface.co/zjunlp/HumanTalk) 中，根目录是 bf16 合并权重（`model-0000*-of-00007.safetensors` 等），另有上表四个 GGUF，以及只含 LoRA 的 `lora/` 目录（262 MB，配合 `google/gemma-4-12B-it` 使用，见下文 [Python](#python)）。
 
 ## 安装
 
@@ -172,7 +172,7 @@ with Polisher(TransformersBackend()) as p:          # 或 LlamaCppBackend(quant=
 import torch
 from transformers import AutoTokenizer, Gemma4UnifiedForConditionalGeneration
 
-repo = "WangHX2026/HumanTalk"
+repo = "zjunlp/HumanTalk"
 tok = AutoTokenizer.from_pretrained(repo)
 model = Gemma4UnifiedForConditionalGeneration.from_pretrained(repo, dtype=torch.bfloat16, device_map="auto")
 
@@ -183,7 +183,7 @@ out = model.generate(**inputs, max_new_tokens=4096)  # generation_config 默认�
 print(tok.decode(out[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
 
-只用 LoRA：先加载 `google/gemma-4-12B-it`，再 `PeftModel.from_pretrained(model, "WangHX2026/HumanTalk", subfolder="lora")`。要用本仓库的分词器（`AutoTokenizer.from_pretrained("WangHX2026/HumanTalk")`），它的对话模板内置了系统提示词；基模的分词器没有，需要自己在 messages 里加上 `humantalk/prompt.py` 中的系统提示词。
+只用 LoRA：先加载 `google/gemma-4-12B-it`，再 `PeftModel.from_pretrained(model, "zjunlp/HumanTalk", subfolder="lora")`。要用本仓库的分词器（`AutoTokenizer.from_pretrained("zjunlp/HumanTalk")`），它的对话模板内置了系统提示词；基模的分词器没有，需要自己在 messages 里加上 `humantalk/prompt.py` 中的系统提示词。
 
 ## 部署为服务
 
@@ -194,14 +194,14 @@ print(tok.decode(out[0, inputs["input_ids"].shape[1]:], skip_special_tokens=True
 **vLLM**
 
 ```bash
-vllm serve WangHX2026/HumanTalk --served-model-name humantalk --max-model-len 16384 \
+vllm serve zjunlp/HumanTalk --served-model-name humantalk --max-model-len 16384 \
   --limit-mm-per-prompt '{"image":0,"audio":0,"video":0}'
 ```
 
 **llama.cpp**
 
 ```bash
-llama-server -hf WangHX2026/HumanTalk:Q4_K_M --jinja -c 16384 --port 8080
+llama-server -hf zjunlp/HumanTalk:Q4_K_M --jinja -c 16384 --port 8080
 ```
 
 HumanTalk 训练时不开思考模式。GGUF 内置的对话模板已固定关闭思考，不需要额外参数；如果换用基模自带的模板，需要加 `--chat-template-kwargs '{"enable_thinking":false}'`，否则模型会先输出一段思考过程。
@@ -214,7 +214,7 @@ HumanTalk 训练时不开思考模式。GGUF 内置的对话模板已固定关�
 - 这个渲染器默认开启思考，每次请求都要关闭，否则模型会先输出几百个 token 的英文思考，速度慢，结果也不是训练时的设置。
 
 ```bash
-hf download WangHX2026/HumanTalk humantalk-12b-Q4_K_M.gguf --local-dir integrations/ollama
+hf download zjunlp/HumanTalk humantalk-12b-Q4_K_M.gguf --local-dir integrations/ollama
 cd integrations/ollama
 ollama create humantalk -f Modelfile
 ollama run humantalk --think=false "……待润色的中文……"
@@ -264,7 +264,7 @@ Apple Silicon 尚未实测。`humantalk polish` 每次调用都会重新加载�
 | CUDA out of memory | 空闲显存不足（共享 GPU 上常被其他进程占用） | 用 `CUDA_VISIBLE_DEVICES` 指定空闲的卡，或改用 `--backend llamacpp` |
 | 输出为空，或先输出一段英文分析 | 运行时打开了思考模式（例如用了基模自带的模板） | 使用本仓库的模型文件和分词器；自己起 llama-server 时加 `--chat-template-kwargs '{"enable_thinking":false}'` |
 | Ollama 先输出大段英文思考、速度很慢，或正文为空 | Ollama 默认开启思考 | 见上文 Ollama 部分的关闭方法；或改用 `humantalk --server-url` 调用 |
-| 模型在解释、总结原文，而不是润色 | 系统提示词丢失：Ollama 没用仓库的 Modelfile，或用了基模的分词器 / 模板 | Ollama 用仓库的 Modelfile 重新 `ollama create`；transformers 使用 `WangHX2026/HumanTalk` 的分词器 |
+| 模型在解释、总结原文，而不是润色 | 系统提示词丢失：Ollama 没用仓库的 Modelfile，或用了基模的分词器 / 模板 | Ollama 用仓库的 Modelfile 重新 `ollama create`；transformers 使用 `zjunlp/HumanTalk` 的分词器 |
 | `the output hit the length limit` | 单段过长，生成达到上限 | 调小 `--max-chars`（如 3000）后重试 |
 | 警告 `chunk(s) kept their original text` | 某段两次输出都不合格 | 用 `--json` 查看该段的 `problems`；可调小 `--max-chars` 重试，或保留原文交付 |
 | 速度很慢 | 纯 CPU 运行 12B 模型本身较慢（见[速度](#速度)） | 有 GPU 时用 transformers；连续处理多篇时部署成服务 |

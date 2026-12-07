@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="https://github.com/zjunlp/HumanTalk/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/zjunlp/HumanTalk?style=flat-square&logo=github&label=stars&color=FFD43B&labelColor=111110"></a>
-  <a href="https://huggingface.co/WangHX2026/HumanTalk"><img alt="Hugging Face 模型" src="https://img.shields.io/badge/model-WangHX2026%2FHumanTalk-FFD43B?style=flat-square&labelColor=111110&logo=huggingface&logoColor=white"></a>
-  <a href="https://huggingface.co/WangHX2026/HumanTalk"><img alt="Hugging Face 下载量" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2FWangHX2026%2FHumanTalk&query=%24.downloads&label=downloads&style=flat-square&logo=huggingface&logoColor=white&color=FFD43B&labelColor=111110"></a>
-  <a href="https://huggingface.co/datasets/WangHX2026/HumanTalk-data"><img alt="Hugging Face 数据集" src="https://img.shields.io/badge/dataset-HumanTalk--data-FFD43B?style=flat-square&labelColor=111110&logo=huggingface&logoColor=white"></a>
+  <a href="https://huggingface.co/zjunlp/HumanTalk"><img alt="Hugging Face 模型" src="https://img.shields.io/badge/model-zjunlp%2FHumanTalk-FFD43B?style=flat-square&labelColor=111110&logo=huggingface&logoColor=white"></a>
+  <a href="https://huggingface.co/zjunlp/HumanTalk"><img alt="Hugging Face 下载量" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2Fzjunlp%2FHumanTalk&query=%24.downloads&label=downloads&style=flat-square&logo=huggingface&logoColor=white&color=FFD43B&labelColor=111110"></a>
+  <a href="https://huggingface.co/datasets/zjunlp/HumanTalk-data"><img alt="Hugging Face 数据集" src="https://img.shields.io/badge/dataset-HumanTalk--data-FFD43B?style=flat-square&labelColor=111110&logo=huggingface&logoColor=white"></a>
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-EDEDE8?style=flat-square&labelColor=111110"></a>
   <img alt="基模 google/gemma-4-12B-it" src="https://img.shields.io/badge/base-gemma--4--12B--it-EDEDE8?style=flat-square&labelColor=111110">
 </p>
 
-<p align="center"><a href="https://huggingface.co/WangHX2026/HumanTalk">模型</a> · <a href="https://huggingface.co/datasets/WangHX2026/HumanTalk-data">数据集</a> · <a href="docs/USAGE.md">使用说明</a> · <a href="eval/README.md">评测</a> · <a href="AGENTS.md">AGENTS.md</a> · <a href="docs/README_en.md">English</a></p>
+<p align="center"><a href="https://huggingface.co/zjunlp/HumanTalk">模型</a> · <a href="https://huggingface.co/datasets/zjunlp/HumanTalk-data">数据集</a> · <a href="docs/USAGE.md">使用说明</a> · <a href="eval/README.md">评测</a> · <a href="AGENTS.md">AGENTS.md</a> · <a href="docs/README_en.md">English</a></p>
 
 <p align="center"><i>A local 12B model that turns AI-flavored Chinese into natural, human-written Chinese, keeping meaning, numbers, terms, code and Markdown intact.</i></p>
 
@@ -84,7 +84,7 @@ cat draft.md | humantalk polish            # 也可以从标准输入流读取�
 
 ## 文件
 
-模型发布在 [Hugging Face](https://huggingface.co/WangHX2026/HumanTalk)，安装程序按设备自动选择：
+模型发布在 [Hugging Face](https://huggingface.co/zjunlp/HumanTalk)，安装程序按设备自动选择：
 
 | 文件 | 大小 | 实测峰值内存 ¹ | 建议内存 | 适合 |
 | --- | ---: | ---: | ---: | --- |
@@ -122,7 +122,7 @@ HumanTalk/
 
 **终稿先保真，再求好读。** 每份终稿经多轮润色后，还要逐段对齐回问题稿，补回润色中漏掉或改错的信息；产品文案以原稿为唯一事实基准，价格、参数、适用范围必须与原稿完全一致，只打最小补丁，并经过独立模型复审；每一步都机械核对代码块、标题、段落和链接。
 
-全部训练与测试数据公开在 [HumanTalk-data](https://huggingface.co/datasets/WangHX2026/HumanTalk-data)：SFT 12,411 条、DPO 4,270 对、测试 1,048 条。构造细节见 [docs/DATA.md](docs/DATA.md)。
+全部训练与测试数据公开在 [HumanTalk-data](https://huggingface.co/datasets/zjunlp/HumanTalk-data)：SFT 12,411 条、DPO 4,270 对、测试 1,048 条。构造细节见 [docs/DATA.md](docs/DATA.md)。
 
 ## 训练流程
 

@@ -2,14 +2,14 @@
 
 <p align="center">
   <a href="https://github.com/zjunlp/HumanTalk/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/zjunlp/HumanTalk?style=flat-square&logo=github&label=stars&color=FFD43B&labelColor=111110"></a>
-  <a href="https://huggingface.co/WangHX2026/HumanTalk"><img alt="Hugging Face model" src="https://img.shields.io/badge/model-WangHX2026%2FHumanTalk-FFD43B?style=flat-square&labelColor=111110&logo=huggingface&logoColor=white"></a>
-  <a href="https://huggingface.co/WangHX2026/HumanTalk"><img alt="Hugging Face downloads" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2FWangHX2026%2FHumanTalk&query=%24.downloads&label=downloads&style=flat-square&logo=huggingface&logoColor=white&color=FFD43B&labelColor=111110"></a>
-  <a href="https://huggingface.co/datasets/WangHX2026/HumanTalk-data"><img alt="Hugging Face dataset" src="https://img.shields.io/badge/dataset-HumanTalk--data-FFD43B?style=flat-square&labelColor=111110&logo=huggingface&logoColor=white"></a>
+  <a href="https://huggingface.co/zjunlp/HumanTalk"><img alt="Hugging Face model" src="https://img.shields.io/badge/model-zjunlp%2FHumanTalk-FFD43B?style=flat-square&labelColor=111110&logo=huggingface&logoColor=white"></a>
+  <a href="https://huggingface.co/zjunlp/HumanTalk"><img alt="Hugging Face downloads" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fhuggingface.co%2Fapi%2Fmodels%2Fzjunlp%2FHumanTalk&query=%24.downloads&label=downloads&style=flat-square&logo=huggingface&logoColor=white&color=FFD43B&labelColor=111110"></a>
+  <a href="https://huggingface.co/datasets/zjunlp/HumanTalk-data"><img alt="Hugging Face dataset" src="https://img.shields.io/badge/dataset-HumanTalk--data-FFD43B?style=flat-square&labelColor=111110&logo=huggingface&logoColor=white"></a>
   <a href="../LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-EDEDE8?style=flat-square&labelColor=111110"></a>
   <img alt="Base model google/gemma-4-12B-it" src="https://img.shields.io/badge/base-gemma--4--12B--it-EDEDE8?style=flat-square&labelColor=111110">
 </p>
 
-<p align="center"><a href="https://huggingface.co/WangHX2026/HumanTalk">Model</a> · <a href="https://huggingface.co/datasets/WangHX2026/HumanTalk-data">Dataset</a> · <a href="USAGE.md">Usage</a> · <a href="../eval/README.md">Evaluation</a> · <a href="../AGENTS.md">AGENTS.md</a> · <a href="../README.md">中文</a></p>
+<p align="center"><a href="https://huggingface.co/zjunlp/HumanTalk">Model</a> · <a href="https://huggingface.co/datasets/zjunlp/HumanTalk-data">Dataset</a> · <a href="USAGE.md">Usage</a> · <a href="../eval/README.md">Evaluation</a> · <a href="../AGENTS.md">AGENTS.md</a> · <a href="../README.md">中文</a></p>
 
 > The linked documentation (usage guide, evaluation details, data and training notes, AGENTS.md) is written in Chinese.
 
@@ -84,7 +84,7 @@ For long-document splitting, bad-chunk retries, JSON statistics and other option
 
 ## Files
 
-The model is published on [Hugging Face](https://huggingface.co/WangHX2026/HumanTalk); the installer picks a file for your device:
+The model is published on [Hugging Face](https://huggingface.co/zjunlp/HumanTalk); the installer picks a file for your device:
 
 | File | Size | Measured peak memory ¹ | Recommended memory | Best for |
 | --- | ---: | ---: | ---: | --- |
@@ -122,7 +122,7 @@ HumanTalk/
 
 **Finals are faithful first, then readable.** After several rounds of polishing, every final is aligned back to the problem draft paragraph by paragraph to restore anything dropped or changed. Product copy treats the draft as the only source of facts: prices, specifications and scope must match exactly, so it gets minimal patches only and an independent model review. Code blocks, headings, paragraphs and links are checked mechanically at every step.
 
-All training and test data are public at [HumanTalk-data](https://huggingface.co/datasets/WangHX2026/HumanTalk-data): 12,411 SFT samples, 4,270 DPO pairs and 1,048 test samples. Construction details are in [DATA.md](DATA.md) (in Chinese).
+All training and test data are public at [HumanTalk-data](https://huggingface.co/datasets/zjunlp/HumanTalk-data): 12,411 SFT samples, 4,270 DPO pairs and 1,048 test samples. Construction details are in [DATA.md](DATA.md) (in Chinese).
 
 ## Training
 

@@ -1,13 +1,13 @@
 # 数据
 
-训练与测试数据发布在 [WangHX2026/HumanTalk-data](https://huggingface.co/datasets/WangHX2026/HumanTalk-data)，字段、数量与许可见数据卡。本文说明数据是怎样构造的。
+训练与测试数据发布在 [zjunlp/HumanTalk-data](https://huggingface.co/datasets/zjunlp/HumanTalk-data)，字段、数量与许可见数据卡。本文说明数据是怎样构造的。
 
 ```python
 from datasets import load_dataset
 
-sft = load_dataset("WangHX2026/HumanTalk-data", "sft", split="train")    # 12,411 条
-dpo = load_dataset("WangHX2026/HumanTalk-data", "dpo", split="train")    # 4,270 对
-test = load_dataset("WangHX2026/HumanTalk-data", "test", split="test")   # 1,048 条
+sft = load_dataset("zjunlp/HumanTalk-data", "sft", split="train")    # 12,411 条
+dpo = load_dataset("zjunlp/HumanTalk-data", "dpo", split="train")    # 4,270 对
+test = load_dataset("zjunlp/HumanTalk-data", "test", split="test")   # 1,048 条
 ```
 
 ## 基本思路

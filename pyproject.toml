@@ -22,8 +22,8 @@ transformers = [
 humantalk = "humantalk.cli:main"
 
 [project.urls]
-Model = "https://huggingface.co/WangHX2026/HumanTalk"
-Dataset = "https://huggingface.co/datasets/WangHX2026/HumanTalk-data"
+Model = "https://huggingface.co/zjunlp/HumanTalk"
+Dataset = "https://huggingface.co/datasets/zjunlp/HumanTalk-data"
 Demo = "https://huggingface.co/spaces/WangHX2026/HumanTalk"
 
 [tool.setuptools]
