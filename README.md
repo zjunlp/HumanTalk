@@ -69,17 +69,21 @@ humantalk install                          # 启动安装向导
 ```bash
 humantalk polish draft.md -o polished.md   # 对 draft.md 进行润色，结果写入 polished.md
 cat draft.md | humantalk polish            # 也可以从标准输入流读取，结果打印到终端
+humantalk polish                           # 不带参数：在浏览器里打开润色界面（服务运行在本机）
+humantalk serve                            # 本地服务控制台：让模型常驻后台，查看状态、启动或停止
 ```
 
-第一次运行时，会自动下载模型文件；国内网络环境下载慢时，在命令前加上 `HF_ENDPOINT=https://hf-mirror.com`。
+在终端中不带参数运行 `humantalk polish`，会先在本机把模型加载好（设置里用本地服务时先启动服务），再打开浏览器：粘贴或导入（.docx / PDF / .txt / .md）原稿，边生成边显示，原稿标出删去的文字，结果标出新写的文字，下方保留润色记录。长文分片做成了开关，长度上限与命令行一致，见 [浏览器界面](docs/USAGE.md#浏览器界面)。
+
+模型文件在安装向导里下载：可以选 Hugging Face 主站、HF Mirror 镜像（国内网络推荐，向导会测速并推荐），或者直接使用已经下载好的文件；下载目录也可以自己选。模型的位置会记进设置，之后推理直接从本地加载。
 
 长文切分、坏块重写、JSON 统计等命令行参数，以及 Python 调用、部署成服务（vLLM、llama.cpp、Ollama）和速度实测，见 [使用说明](docs/USAGE.md)。
 
 > [!TIP]
-> **想直接接入 AI 智能体使用？** 运行下面的命令，把 HumanTalk 安装完 Claude Code / Codex 的 Skill（安装向导里已经装过的可以跳过）。重启后在对话里说“帮我润色这段”即可调用，智能体会在交付前对照原文核对事实。
+> **想直接接入 AI 智能体使用？** 运行下面的命令，把 HumanTalk 安装为 Claude Code / Codex 的 Skill（安装向导里已经装过的可以跳过）。重启后在对话里说“帮我润色这段”即可调用，智能体会在交付前对照原文核对事实。
 >
 > ```bash
-> humantalk install-skill
+> humantalk install --skill
 > ```
 
 ## 文件
@@ -103,7 +107,8 @@ cat draft.md | humantalk polish            # 也可以从标准输入流读取�
 ```text
 HumanTalk/
 ├── humantalk/                 Python 包：命令行、推理后端、长文切分
-│   └── skill/SKILL.md         Claude Code / Codex Skill（humantalk install-skill 安装）
+│   ├── web/                   浏览器界面（不带参数的 humantalk polish）
+│   └── skill/SKILL.md         Claude Code / Codex Skill（humantalk install --skill 安装）
 ├── integrations/
 │   └── ollama/Modelfile       Ollama 配置
 ├── docs/                      使用说明（安装、命令行、部署、排错）、训练、数据

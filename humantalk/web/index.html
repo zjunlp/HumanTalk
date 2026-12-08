@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HumanTalk · 本地润色</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js"></script>
+</head>
+<body>
+<div class="page">
+
+<header class="bar">
+  <a class="brand" href="https://github.com/zjunlp/HumanTalk" target="_blank" rel="noopener"><span class="brand-word">Human<b>Talk</b></span></a>
+  <span class="brand-tag"><span class="l-zh">本地运行</span><span class="l-en" lang="en">Running locally</span></span>
+  <span class="status loading" id="status" role="status"><i class="dot"></i><span class="txt"><span class="l-zh">正在连接…</span><span class="l-en" lang="en">Connecting…</span></span></span>
+  <nav class="bar-right">
+    <a class="ctl" href="https://github.com/zjunlp/HumanTalk" target="_blank" rel="noopener" title="GitHub"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="hide-sm">GitHub</span></a>
+    <button class="ctl icon" type="button" data-act="theme" title="Light / dark" aria-label="Light / dark"><svg class="ic only-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="ic only-dark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <div class="seg" role="group" aria-label="Language"><button type="button" data-setlang="zh">中</button><button type="button" data-setlang="en">EN</button></div>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1 class="display"><span class="l-zh">把 <s class="strike">AI 腔</s>的中文，改成<mark class="hl">人写的</mark>中文。</span><span class="l-en" lang="en">Turn <s class="strike">AI-flavored</s> Chinese into <mark class="hl">human-written</mark> Chinese.</span></h1>
+  <p class="lede l-zh">模型就在这台电脑上运行，稿件不会离开本机。拆开长句，补上关联词，去掉直译腔，原意、数字、术语和代码一个不动。</p>
+  <p class="lede l-en" lang="en">The model runs on this computer and your drafts never leave it. It splits run-on sentences, adds missing connectives and removes translationese, without touching meaning, numbers, terms or code.</p>
+</section>
+
+<div id="editor">
+  <section class="sheet draft-sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title"><span class="l-zh">原稿</span><span class="l-en" lang="en">Draft</span></h2>
+      <span class="meta" id="draft-count"></span>
+    </div>
+    <textarea id="draft" spellcheck="false" placeholder="粘贴 AI 写出来、翻出来的中文……"></textarea>
+    <div class="sheet-foot ex-row"><span class="try"><span class="l-zh">示例</span><span class="l-en" lang="en">Examples</span></span><div class="ex-list" id="examples"></div></div>
+    <div id="draft-actions">
+      <button type="button" class="tool dashed" data-act="import"><span class="l-zh">导入文件</span><span class="l-en" lang="en">Import file</span></button>
+      <input type="file" id="file" accept=".docx,.pdf,.txt,.md,.markdown" hidden>
+      <button type="button" class="tool quiet" data-act="clear"><span class="l-zh">清空</span><span class="l-en" lang="en">Clear</span></button>
+      <label class="switch" id="split-label"><input type="checkbox" id="split" checked><span><span class="l-zh">分片</span><span class="l-en" lang="en">Split</span></span></label>
+      <button type="button" id="go"><span class="l-zh">润色</span><span class="l-en" lang="en">Polish</span></button>
+    </div>
+    <p class="split-hint" id="split-hint"></p>
+  </section>
+
+  <section class="sheet out-sheet" id="out" aria-live="polite"></section>
+</div>
+
+<p class="editor-note" id="note"></p>
+
+<section class="history" id="history">
+  <div class="history-head">
+    <h2><span class="l-zh">润色记录</span><span class="l-en" lang="en">History</span></h2>
+    <span class="meta" id="history-count"></span>
+    <button type="button" class="tool quiet danger" data-act="clear-history"><span class="l-zh">清空记录</span><span class="l-en" lang="en">Clear history</span></button>
+  </div>
+  <ul class="h-list" id="history-list"></ul>
+</section>
+
+</div>
+</body>
+</html>

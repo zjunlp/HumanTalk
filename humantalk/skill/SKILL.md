@@ -37,12 +37,13 @@ humantalk doctor
    - 用户给的是文本：把中文原文原样写入一个 UTF-8 临时文件（如 `/tmp/humantalk_in.md`），只写原文，不加任何说明或指令。
    - 用户给的是文件：直接把该文件作为输入，不要修改原文件。
    - 有多段需要润色时，合并成一篇一次处理。每次调用都要重新加载模型（约 30 秒到 2 分钟），分多次调用会很慢。
+     例外：`humantalk serve --status` 显示本地服务可用时，模型已常驻后台，调用只需几秒。用户需要频繁润色时，可以建议他们运行 `humantalk serve` 打开服务控制台启动服务（会一直占用显存或内存，不要未经同意替用户启动；确需代为启动时用 `humantalk serve --start`）。
 
 2. **调用模型。**
    ```bash
    humantalk polish /tmp/humantalk_in.md -o /tmp/humantalk_out.md --json -q
    ```
-   第一次运行会下载模型，耗时较长，耐心等待；国内网络可在命令前加 `HF_ENDPOINT=https://hf-mirror.com`。退出码非 0 时，把 `[humantalk] error:` 后面的信息告诉用户。
+   模型在安装时已经下载好，这里直接从本地加载。退出码非 0 时，把标准错误中以 `[humantalk]` 开头的那条信息告诉用户。
 
    读取 JSON 统计：`chunk_stats` 中 `status` 为 `kept_original` 的段落没有被润色（两次输出都不合格，保留了原文），交付时要告诉用户；`similarity` 明显偏低的段落改动很大，第 3 步要重点核对。
 

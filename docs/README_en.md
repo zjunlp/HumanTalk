@@ -69,9 +69,13 @@ humantalk install                          # start the setup wizard
 ```bash
 humantalk polish draft.md -o polished.md   # polish draft.md and write the result to polished.md
 cat draft.md | humantalk polish            # or read from standard input and print to the terminal
+humantalk polish                           # alone: open a polishing page in the browser, served from this computer
+humantalk serve                            # local service console: keep the model loaded; status, start, stop
 ```
 
-The model downloads on first run. If Hugging Face is slow from mainland China, prefix the command with `HF_ENDPOINT=https://hf-mirror.com`.
+`humantalk polish` typed alone in a terminal first loads the model on this computer (starting the local service if your settings use one), then opens the browser: paste or import a draft (.docx / PDF / .txt / .md), watch the result stream in with deletions struck through in the draft and new wording highlighted in the result, and find past runs in the history below. Splitting long documents is a switch, and the length limits match the command line; see [browser UI](USAGE.md#浏览器界面) (in Chinese).
+
+The setup wizard downloads the model: from Hugging Face, from the HF Mirror (faster from mainland China; the wizard tests both and recommends one), or you point it at files you already have. You can choose the download directory too. The location is saved in the settings, and every run loads the model from there.
 
 For long-document splitting, bad-chunk retries, JSON statistics and other options, as well as the Python API, serving (vLLM, llama.cpp, Ollama) and speed measurements, see the [usage guide](USAGE.md) (in Chinese).
 
@@ -79,7 +83,7 @@ For long-document splitting, bad-chunk retries, JSON statistics and other option
 > **Want to use it from an AI agent?** Run the command below to install HumanTalk as a Claude Code / Codex Skill (skip it if the setup wizard already did). After a restart, ask the agent to polish your Chinese text; it calls HumanTalk and checks the result against the original before handing it over.
 >
 > ```bash
-> humantalk install-skill
+> humantalk install --skill
 > ```
 
 ## Files
@@ -103,7 +107,8 @@ This repository:
 ```text
 HumanTalk/
 ├── humantalk/                 Python package: CLI, inference backends, long-document splitting
-│   └── skill/SKILL.md         Claude Code / Codex Skill (installed by humantalk install-skill)
+│   ├── web/                   browser UI (humantalk polish with no arguments)
+│   └── skill/SKILL.md         Claude Code / Codex Skill (installed by humantalk install --skill)
 ├── integrations/
 │   └── ollama/Modelfile       Ollama configuration
 ├── docs/                      Usage guide (install, CLI, serving, troubleshooting), training, data

@@ -15,6 +15,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -22,6 +23,7 @@ from pathlib import Path
 
 from . import config
 from .prompt import messages
+from .tui import t
 
 REPO = "zjunlp/HumanTalk"
 DEFAULT_QUANT = "Q4_K_M"
@@ -32,7 +34,17 @@ class GenerationError(RuntimeError):
     pass
 
 
-TRUNCATED = "the output hit the length limit before finishing; retry with a smaller --max-chars"
+class TruncatedError(GenerationError):
+    """The output reached the token limit before the model finished."""
+
+
+class ServerUnreachable(RuntimeError):
+    """The model server cannot be reached at all: not a problem of one chunk, so the whole run stops."""
+
+
+def _truncated():
+    return TruncatedError(t("输出在完成前达到长度上限；请用更小的 --max-chars 重试",
+                            "the output hit the length limit before finishing; retry with a smaller --max-chars"))
 
 
 def _max_new_tokens(n_input_tokens: int) -> int:
@@ -48,16 +60,18 @@ class TransformersBackend:
             import torch
             from transformers import AutoTokenizer, Gemma4UnifiedForConditionalGeneration
         except ImportError as e:
-            raise RuntimeError(
-                "the transformers backend needs extra dependencies: pip install -e '.[transformers]' (transformers>=5.23)"
-            ) from e
+            raise RuntimeError(t("transformers 运行方式需要额外的依赖：pip install -e '.[transformers]'（transformers>=5.23）",
+                                 "the transformers backend needs extra dependencies: pip install -e '.[transformers]' "
+                                 "(transformers>=5.23)")) from e
         self.torch = torch
         self.tok = AutoTokenizer.from_pretrained(repo)
         self.model = Gemma4UnifiedForConditionalGeneration.from_pretrained(
             repo, dtype=torch.bfloat16, device_map=device_map
         ).eval()
 
-    def generate(self, text: str, temperature: float = 0.0) -> str:
+    def generate(self, text: str, temperature: float = 0.0, on_text=None) -> str:
+        """``on_text``, when given, is called with the text generated so far as it grows (used by the web
+        preview). If it raises, generation stops and the exception propagates."""
         inputs = self.tok.apply_chat_template(
             messages(text), add_generation_prompt=True, enable_thinking=False,
             return_tensors="pt", return_dict=True,
@@ -65,12 +79,48 @@ class TransformersBackend:
         n_in = inputs["input_ids"].shape[1]
         limit = _max_new_tokens(n_in)
         sampling = dict(do_sample=True, temperature=temperature, top_p=0.95, top_k=0) if temperature > 0 else dict(do_sample=False)
-        with self.torch.no_grad():
-            out = self.model.generate(**inputs, max_new_tokens=limit, **sampling)
+        if on_text:
+            out = self._generate_streaming(inputs, on_text, max_new_tokens=limit, **sampling)
+        else:
+            with self.torch.no_grad():
+                out = self.model.generate(**inputs, max_new_tokens=limit, **sampling)
         new = out[0, n_in:]
         if len(new) >= limit and int(new[-1]) not in self._eos_ids():
-            raise GenerationError(TRUNCATED)
+            raise _truncated()
         return self.tok.decode(new, skip_special_tokens=True).strip()
+
+    def _generate_streaming(self, inputs, on_text, **kw):
+        from transformers import StoppingCriteria, StoppingCriteriaList, TextIteratorStreamer
+        torch, stop, result = self.torch, threading.Event(), {}
+
+        class _Stop(StoppingCriteria):
+            def __call__(self, input_ids, scores, **_):
+                return torch.full((input_ids.shape[0],), stop.is_set(), dtype=torch.bool, device=input_ids.device)
+
+        streamer = TextIteratorStreamer(self.tok, skip_prompt=True, skip_special_tokens=True)
+
+        def run():
+            try:
+                with torch.no_grad():
+                    result["out"] = self.model.generate(**inputs, streamer=streamer,
+                                                        stopping_criteria=StoppingCriteriaList([_Stop()]), **kw)
+            except BaseException as e:  # surface it in the calling thread; end the stream so the loop below exits
+                result["error"] = e
+                streamer.end()
+
+        worker = threading.Thread(target=run, daemon=True)
+        worker.start()
+        acc = ""
+        try:
+            for piece in streamer:
+                acc += piece
+                on_text(acc)
+        finally:
+            stop.set()  # a no-op when generation already finished; otherwise (on_text raised) stop it now
+            worker.join()
+        if "error" in result:
+            raise result["error"]
+        return result["out"]
 
     def _eos_ids(self) -> set[int]:
         eos = self.model.generation_config.eos_token_id
@@ -105,7 +155,10 @@ class ServerBackend:
         except Exception:
             return False
 
-    def generate(self, text: str, temperature: float = 0.0) -> str:
+    def generate(self, text: str, temperature: float = 0.0, on_text=None) -> str:
+        """``on_text``, when given, streams the reply and is called with the text generated so far as it grows
+        (used by the web preview). If it raises, the request is closed (which stops generation) and the
+        exception propagates."""
         body = {
             "model": self.model,
             "messages": messages(text),
@@ -113,19 +166,54 @@ class ServerBackend:
             "max_tokens": _max_new_tokens(len(text) * 2),  # ~<=2 tokens per Chinese character
             **self.extra,
         }
+        if on_text:
+            body["stream"] = True
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
         req = urllib.request.Request(self.base_url + "/v1/chat/completions", json.dumps(body).encode(), headers)
         try:
             with _no_proxy_for_localhost(self.base_url):
-                resp = json.load(urllib.request.urlopen(req, timeout=self.timeout))
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    if on_text:
+                        content, finish = self._read_stream(r, on_text)
+                    else:
+                        choice = json.load(r)["choices"][0]
+                        content, finish = choice["message"].get("content"), choice.get("finish_reason")
         except urllib.error.HTTPError as e:
-            raise GenerationError(f"server returned HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from e
-        choice = resp["choices"][0]
-        if choice.get("finish_reason") == "length":
-            raise GenerationError(TRUNCATED)
-        return (choice["message"].get("content") or "").strip()
+            body = e.read().decode(errors='replace')[:500]
+            raise GenerationError(t(f"服务返回 HTTP {e.code}：{body}", f"server returned HTTP {e.code}: {body}")) from e
+        except urllib.error.URLError as e:
+            raise ServerUnreachable(t(f"无法连接模型服务 {self.base_url}/v1：{e.reason}",
+                                      f"cannot reach the model server {self.base_url}/v1: {e.reason}")) from e
+        except OSError as e:  # e.g. the connection dropped mid-answer
+            raise ServerUnreachable(t(f"与模型服务的连接中断：{e}", f"the connection to the model server broke: {e}")) from e
+        if finish == "length":
+            raise _truncated()
+        return (content or "").strip()
+
+    @staticmethod
+    def _read_stream(r, on_text) -> tuple[str, str | None]:
+        """Read an OpenAI-style server-sent event stream; return (content, finish_reason)."""
+        acc, finish = "", None
+        for raw in r:
+            line = raw.decode("utf-8", errors="replace").strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            event = json.loads(data)
+            if event.get("error"):
+                detail = json.dumps(event['error'], ensure_ascii=False)[:500]
+                raise GenerationError(t(f"服务报错：{detail}", f"server error: {detail}"))
+            for choice in event.get("choices") or []:
+                piece = (choice.get("delta") or {}).get("content")
+                if piece:
+                    acc += piece
+                    on_text(acc)
+                finish = choice.get("finish_reason") or finish
+        return acc, finish
 
     def close(self):
         pass
@@ -145,10 +233,17 @@ class LlamaCppBackend(ServerBackend):
                  startup_timeout: float = 3600):
         exe = find_llama_server(server_bin)
         if not exe:
-            raise RuntimeError(
-                "llama-server not found. Run `humantalk install` to set it up, or install llama.cpp yourself "
-                "(macOS: brew install llama.cpp; others: https://github.com/ggml-org/llama.cpp) and pass --llama-server."
-            )
+            raise RuntimeError(t("未找到 llama-server。请运行 humantalk install 安装，或自行安装 llama.cpp"
+                                 "（macOS：brew install llama.cpp；其他系统：https://github.com/ggml-org/llama.cpp）后通过 --llama-server 指定路径。",
+                                 "llama-server not found. Run `humantalk install` to set it up, or install llama.cpp yourself "
+                                 "(macOS: brew install llama.cpp; others: https://github.com/ggml-org/llama.cpp) and pass --llama-server."))
+        if not gguf and Path(repo).expanduser().is_dir():  # a local copy of the release: use its GGUF
+            local = Path(repo).expanduser() / f"humantalk-12b-{quant}.gguf"
+            if not local.is_file():
+                have = ", ".join(sorted(p.name for p in local.parent.glob("*.gguf"))) or "none"
+                raise RuntimeError(t(f"未找到 {local}（{local.parent} 中的 GGUF：{have}）；请用 --quant 选择",
+                                     f"{local} not found (GGUF files in {local.parent}: {have}); pick one with --quant"))
+            gguf = str(local)
         port = _free_port()
         model_args = ["-m", gguf] if gguf else ["-hf", f"{repo}:{quant}"]
         log_dir = config.cache_dir()
@@ -156,12 +251,18 @@ class LlamaCppBackend(ServerBackend):
         self.log_path = log_dir / "llama-server.log"
         cmd = [exe, *model_args, "--host", "127.0.0.1", "--port", str(port), "-c", str(ctx), "--jinja",
                *(extra_args or [])]
-        self.proc = subprocess.Popen(cmd, stdout=open(self.log_path, "w"), stderr=subprocess.STDOUT)
+        try:
+            self.proc = subprocess.Popen(cmd, stdout=open(self.log_path, "w"), stderr=subprocess.STDOUT)
+        except OSError as e:
+            raise RuntimeError(t(f"无法运行 llama-server（{exe}）：{e}。请重新运行 humantalk install，或通过 --llama-server 指定完整路径。",
+                                 f"cannot run llama-server ({exe}): {e}. Rerun `humantalk install`, or pass "
+                                 "--llama-server with the full path of the executable.")) from e
         atexit.register(self.close)
         super().__init__(f"http://127.0.0.1:{port}")
         if not gguf:
-            print(f"[humantalk] starting llama-server (the first run downloads {repo}:{quant} from Hugging Face; "
-                  f"log: {self.log_path})", file=sys.stderr)
+            print("[humantalk] " + t(f"正在启动 llama-server（首次运行会从 Hugging Face 下载 {repo}:{quant}；日志：{self.log_path}）",
+                                     f"starting llama-server (the first run downloads {repo}:{quant} from Hugging Face; "
+                                     f"log: {self.log_path})"), file=sys.stderr)
         self._wait_ready(startup_timeout)
 
     def _wait_ready(self, timeout: float):
@@ -169,7 +270,8 @@ class LlamaCppBackend(ServerBackend):
         while time.time() < deadline:
             if self.proc.poll() is not None:
                 tail = self.log_path.read_text(errors="replace")[-2000:]
-                raise RuntimeError(f"llama-server failed to start (exit code {self.proc.returncode}):\n{tail}")
+                raise RuntimeError(t(f"llama-server 启动失败（退出码 {self.proc.returncode}）：\n{tail}",
+                                     f"llama-server failed to start (exit code {self.proc.returncode}):\n{tail}"))
             try:
                 with _no_proxy_for_localhost(self.base_url):
                     with urllib.request.urlopen(self.base_url + "/health", timeout=5) as r:
@@ -179,7 +281,8 @@ class LlamaCppBackend(ServerBackend):
                 pass
             time.sleep(2)
         self.close()
-        raise RuntimeError(f"llama-server was not ready within {timeout:.0f} s; log: {self.log_path}")
+        raise RuntimeError(t(f"llama-server 在 {timeout:.0f} 秒内未能就绪；日志：{self.log_path}",
+                             f"llama-server was not ready within {timeout:.0f} s; log: {self.log_path}"))
 
     def close(self):
         proc = getattr(self, "proc", None)
@@ -218,17 +321,38 @@ class _no_proxy_for_localhost:
 
 
 def find_llama_server(explicit: str | None = None) -> str | None:
-    """--llama-server, $HUMANTALK_LLAMA_SERVER, PATH, the path saved by `humantalk install`, or its download dir."""
-    found = (explicit or os.environ.get("HUMANTALK_LLAMA_SERVER") or shutil.which("llama-server")
-             or config.load().get("llama_server"))
+    """--llama-server, $HUMANTALK_LLAMA_SERVER, PATH, the path saved by `humantalk install`, its download dir,
+    or (Windows) where winget puts llama.cpp, which a terminal opened before the install has not got on PATH."""
+    found = explicit or os.environ.get("HUMANTALK_LLAMA_SERVER") or shutil.which("llama-server")
     if found:
         return found
+    saved = config.load().get("llama_server")
+    if saved and (Path(saved).is_file() or shutil.which(saved)):
+        return saved
     managed = config.cache_dir() / "llama.cpp"
     if managed.is_dir():
         for p in sorted(managed.rglob("*"), reverse=True):  # newest build tag first
             if p.name in ("llama-server", "llama-server.exe") and p.is_file():
                 return str(p)
+    if os.name == "nt":
+        for p in winget_llama_server_candidates(os.environ.get("LOCALAPPDATA"), os.environ.get("ProgramFiles")):
+            if p.is_file():
+                return str(p)
     return None
+
+
+def winget_llama_server_candidates(local_appdata: str | None, program_files: str | None) -> list[Path]:
+    """Where `winget install ggml.llamacpp` leaves llama-server.exe (per-user and machine-wide installs)."""
+    out = []
+    for base in (Path(local_appdata) / "Microsoft" / "WinGet" if local_appdata else None,
+                 Path(program_files) / "WinGet" if program_files else None):
+        if base is None:
+            continue
+        out.append(base / "Links" / "llama-server.exe")
+        packages = base / "Packages"
+        if packages.is_dir():
+            out += sorted(packages.glob("ggml.llamacpp*/**/llama-server.exe"), reverse=True)
+    return out
 
 
 def cuda_free_memory_gb() -> float:
@@ -248,9 +372,12 @@ def auto_backend(**kw):
         return TransformersBackend(repo=kw.get("repo", REPO))
     if find_llama_server(kw.get("server_bin")):
         return LlamaCppBackend(**kw)
-    raise RuntimeError(
+    raise RuntimeError(t(
+        "未找到可用的运行方式。请运行 humantalk install 进行设置，或：\n"
+        "  - GPU 空闲显存合计约 28 GB 以上：pip install -e '.[transformers]'\n"
+        "  - macOS / CPU / 显存较小的 GPU：安装 llama.cpp（macOS：brew install llama.cpp）\n"
+        "  - 已有 OpenAI 兼容服务：使用 --server-url",
         "no usable inference backend found. Run `humantalk install` to set one up, or:\n"
-        "  - NVIDIA GPU with about 28 GB of free memory in total: pip install -e '.[transformers]'\n"
+        "  - a GPU with about 28 GB of free memory in total: pip install -e '.[transformers]'\n"
         "  - macOS / CPU / smaller GPU: install llama.cpp (macOS: brew install llama.cpp)\n"
-        "  - an OpenAI-compatible server you already run: use --server-url"
-    )
+        "  - an OpenAI-compatible server you already run: use --server-url"))

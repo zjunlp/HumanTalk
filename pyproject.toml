@@ -24,10 +24,12 @@ humantalk = "humantalk.cli:main"
 [project.urls]
 Model = "https://huggingface.co/zjunlp/HumanTalk"
 Dataset = "https://huggingface.co/datasets/zjunlp/HumanTalk-data"
-Demo = "https://huggingface.co/spaces/WangHX2026/HumanTalk"
 
 [tool.setuptools]
 packages = ["humantalk"]
 
 [tool.setuptools.package-data]
-humantalk = ["skill/*.md"]  # the Claude Code / Codex Skill, installed by `humantalk install-skill`
+humantalk = [
+    "skill/*.md",  # the Claude Code / Codex Skill, installed by `humantalk install-skill`
+    "web/*",       # the page served by `humantalk preview`
+]
